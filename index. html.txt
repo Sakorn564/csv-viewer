@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Import CSV UI</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    background: #f9f9f9;
+  }
+  .container {
+    max-width: 700px;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 8px #ccc;
+  }
+  .select-query {
+    margin-bottom: 20px;
+  }
+  .select-query input[type="text"] {
+    width: calc(100% - 120px);
+    padding: 8px;
+    font-size: 14px;
+  }
+  .select-query button {
+    width: 100px;
+    background: #2a7f62;
+    border: none;
+    color: white;
+    padding: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  .import-csv {
+    margin-bottom: 20px;
+  }
+  .file-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .file-name {
+    width: 160px;
+    height: 35px;
+    border: 1px solid #ddd;
+    background: #eee;
+    border-radius: 4px;
+    text-align: center;
+    line-height: 35px;
+    color: #555;
+    user-select: none;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .btn-template, .btn-csv {
+    border: none;
+    padding: 8px 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  .btn-template {
+    background: #ffc107;
+    color: #5a3e00;
+  }
+  .btn-csv {
+    background: #ff9800;
+    color: white;
+  }
+  .remark {
+    border: 1px solid #b5c6b1;
+    background: #d8e6d0;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 14px;
+    margin-top: 15px;
+    margin-bottom: 25px;
+  }
+  .remark b {
+    font-weight: 700;
+  }
+  .btn-group {
+    display: flex;
+    gap: 15px;
+  }
+  .btn-search, .btn-export-csv, .btn-export-xlsx {
+    border: none;
+    border-radius: 5px;
+    padding: 10px 18px;
+    font-weight: 600;
+    cursor: pointer;
+    color: white;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-search {
+    background: #03a9f4;
+  }
+  .btn-export-csv {
+    background: #2a7f62;
+  }
+  .btn-export-xlsx {
+    background: #2a7f62;
+  }
+  /* icon style */
+  .btn-search svg, .btn-export-csv svg, .btn-export-xlsx svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* ตารางข้อมูล */
+  #tableContainer table {
+    border-collapse: collapse;
+    width: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  #tableContainer th, #tableContainer td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+  }
+  #tableContainer th {
+    background-color: #2a7f62;
+    color: white;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  #tableContainer tbody tr:nth-child(even) {
+    background-color: #f3f7f5;
+  }
+  #tableContainer tbody tr:hover {
+    background-color: #d8e6d0;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="select-query">
+    <input type="text" value="Smart prediction trial" readonly />
+    <button>Form Filter</button>
+  </div>
+  <div class="import-csv">
+    <label>Import CSV</label>
+    <div class="file-input-wrapper">
+      <div class="file-name" id="fileName">HSA_SN</div>
+      <button class="btn-template" id="btnTemplate">Template ↓</button>
+      <button class="btn-csv" id="btnCsv">CSV ↑</button>
+      <input type="file" id="fileInput" style="display:none" accept=".csv" />
+    </div>
+    <div class="remark">
+      <b>BPO:</b> ME1 <b>Purpose:</b> To cover trial to Drive
+    </div>
+  </div>
+
+  <div id="tableContainer" style="overflow-x:auto;"></div>
+
+  <div class="btn-group" style="margin-top:20px;">
+    <button class="btn-search">
+      <svg fill="white" viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35m2.36-5.64a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg> Search
+    </button>
+    <button class="btn-export-csv">
+      <svg fill="white" viewBox="0 0 24 24"><path d="M6 2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM8 8h8v2H8V8zm0 4h8v2H8v-2z"/></svg> CSV
+    </button>
+    <button class="btn-export-xlsx">
+      <svg fill="white" viewBox="0 0 24 24"><path d="M6 2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM8 8h8v2H8V8zm0 4h8v2H8v-2z"/></svg> XLSX
+    </button>
+  </div>
+</div>
+
+<script>
+// ฟังก์ชันแปลง CSV เป็น Array 2 มิติ (ง่ายๆ)
+function parseCSV(text) {
+  const rows = text.trim().split('\n');
+  return rows.map(row => row.split(','));
+}
+
+// สร้างตาราง HTML จาก Array 2 มิติ
+function generateTable(data) {
+  const table = document.createElement('table');
+  data.forEach((row, i) => {
+    const tr = document.createElement('tr');
+    row.forEach(cell => {
+      const cellElement = i === 0 ? document.createElement('th') : document.createElement('td');
+      cellElement.textContent = cell.trim();
+      tr.appendChild(cellElement);
+    });
+    table.appendChild(tr);
+  });
+  return table;
+}
+
+let currentTableData = [];
+
+// เลือกไฟล์ CSV
+document.getElementById('btnCsv').addEventListener('click', () => {
+  document.getElementById('fileInput').click();
+});
+
+document.getElementById('fileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  document.getElementById('fileName').textContent = file.name;
+
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const text = evt.target.result;
+    currentTableData = parseCSV(text);
+
+    const container = document.getElementById('tableContainer');
+    container.innerHTML = '';
+    container.appendChild(generateTable(currentTableData));
+  };
+  reader.readAsText(file);
+});
+
+// ปุ่มดาวน์โหลด Template (แก้ URL ให้ถูกต้อง)
+document.getElementById('btnTemplate').addEventListener('click', () => {
+  alert('ใส่ URL template.csv ของคุณในนี้');
+  // ตัวอย่าง:
+  // window.location.href = 'https://example.com/template.csv';
+});
+
+// Export CSV
+document.querySelector('.btn-export-csv').addEventListener('click', () => {
+  if (!currentTableData.length) {
+    alert('ไม่มีข้อมูลให้ Export');
+    return;
+  }
+  const csvContent = currentTableData.map(row =>
+    row.map(cell => `"${cell.replace(/"/g, '""')}"`).join(',')
+  ).join('\n');
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'export.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// โหลด SheetJS
+const scriptSheetJS = document.createElement('script');
+scriptSheetJS.src = 'https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js';
+document.head.appendChild(scriptSheetJS);
+
+// Export XLSX
+document.querySelector('.btn-export-xlsx').addEventListener('click', () => {
+  if (!currentTableData.length) {
+    alert('ไม่มีข้อมูลให้ Export');
+    return;
+  }
+  if (typeof XLSX === 'undefined') {
+    alert('กำลังโหลดไลบรารี XLSX สักครู่ กรุณาลองใหม่');
+    return;
+  }
+
+  const ws = XLSX.utils.aoa_to_sheet(currentTableData);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+  XLSX.writeFile(wb, 'export.xlsx');
+});
+</script>
+</body>
+</html>
